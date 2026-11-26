@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article | The Daily Edit</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html#home" class="logo">THE <span>DAILY</span> EDIT</a>
+
+        <nav class="nav" id="navMenu">
+            <a href="index.html#home">Home</a>
+            <a href="index.html#featuredstory">Featured Story</a>
+            <a href="index.html#lateststories">Latest Stories</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#contactus">Contact Us</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="theme-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+                🌙
+            </button>
+
+            <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu">☰</button>
+        </div>
+    </header>
+
+    <!-- ARTICLE DETAIL -->
+    <main class="section" id="articleDetail" style="max-width: 820px; margin: 0 auto;">
+        <a href="index.html#lateststories" style="display: inline-block; margin-bottom: 20px; color: #b65c43; font-weight: bold;">
+            ← Back to Stories
+        </a>
+
+        <div id="articleContent"></div>
+
+        <nav id="articleNav" aria-label="Article navigation"></nav>
+    </main>
+
+    <!-- RELATED ARTICLES -->
+    <section class="section" id="relatedSection" style="max-width: 1100px; margin: 0 auto; padding-top: 20px;">
+        <div class="section-heading">
+            <h2>Related Articles</h2>
+            <span>More stories you might enjoy</span>
+        </div>
+
+        <div class="article-grid" id="relatedGrid"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <h2>THE DAILY EDIT</h2>
+        <p>Stories That Shape Our World</p>
+        <p>&copy; 2026 The Daily Edit. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const rawId = params.get("id");
+        const isValidId = rawId !== null && /^\d+$/.test(rawId);
+        const articleId = isValidId ? Number(rawId) : null;
+        const article = isValidId ? articles.find(item => item.id === articleId) : null;
+
+        const articleContent = document.getElementById("articleContent");
+        const articleNav = document.getElementById("articleNav");
+        const relatedGrid = document.getElementById("relatedGrid");
+        const relatedSection = document.getElementById("relatedSection");
+
+        if (article && articleContent) {
+            document.title = `${article.title} | The Daily Edit`;
+
+            articleContent.innerHTML = `
+                <span class="category">${article.category}</span>
+                <h1 style="font-size: clamp(28px, 4vw, 42px); line-height: 1.2; margin: 12px 0;">${article.title}</h1>
+                <div class="article-meta" style="margin-bottom: 24px;">
+                    ${article.date} · 5 min read
+                </div>
+                <img src="${article.image}" alt="${article.title}" style="width: 100%; max-height: 440px; object-fit: cover; margin-bottom: 24px; border-radius: 4px;">
+                <p style="font-size: 18px; line-height: 1.8;">
+                    ${article.content || article.description}
+                </p>
+            `;
+        } else {
+            if (articleContent) {
+                articleContent.innerHTML = `
+                    <h2>Article Not Found</h2>
+                    <p style="margin-top: 10px;">
+                        We couldn't find that story. Head back to <a href="index.html#lateststories" style="color: #b65c43; font-weight: bold;">Latest Stories</a>.
+                    </p>
+                `;
+            }
+            if (articleNav) {
+                articleNav.style.display = "none";
+            }
+            if (relatedSection) {
+                relatedSection.style.display = "none";
+            }
+        }
+
+        // PREVIOUS / NEXT ARTICLE NAVIGATION
+        if (article && articleNav) {
+            const currentIndex = articles.findIndex(item => item.id === article.id);
+            const prevArticle = currentIndex > 0 ? articles[currentIndex - 1] : null;
+            const nextArticle = currentIndex < articles.length - 1 ? articles[currentIndex + 1] : null;
+
+            articleNav.innerHTML = `
+                <div class="article-nav-item">
+                    ${prevArticle ? `
+                        <a href="article.html?id=${prevArticle.id}" class="article-nav-link">
+                            <span class="article-nav-label">← Previous Story</span>
+                            <span class="article-nav-title">${prevArticle.title}</span>
+                        </a>
+                    ` : ""}
+                </div>
+                <div class="article-nav-item article-nav-next">
+                    ${nextArticle ? `
+                        <a href="article.html?id=${nextArticle.id}" class="article-nav-link">
+                            <span class="article-nav-label">Read Next →</span>
+                            <span class="article-nav-title">${nextArticle.title}</span>
+                        </a>
+                    ` : ""}
+                </div>
+            `;
+        }
+
+        // RELATED ARTICLES
+        if (article && relatedGrid) {
+            const otherArticles = articles.filter(item => item.id !== article.id);
+            const sameCategory = otherArticles.filter(item => item.category === article.category);
+            const differentCategory = otherArticles.filter(item => item.category !== article.category);
+
+            const relatedList = [...sameCategory, ...differentCategory].slice(0, 3);
+
+            if (relatedList.length === 0 && relatedSection) {
+                relatedSection.style.display = "none";
+            } else {
+                relatedList.forEach(related => {
+                    const card = document.createElement("article");
+                    card.className = "article-card";
+                    card.style.cursor = "pointer";
+
+                    card.innerHTML = `
+                        <img src="${related.image}" alt="${related.title}">
+                        <div class="article-info">
+                            <span class="category">${related.category}</span>
+                            <h3>${related.title}</h3>
+                            <p>${related.description}</p>
+                            <div class="article-meta">
+                                ${related.date} · 5 min read
+                            </div>
+                        </div>
+                    `;
+
+                    card.addEventListener("click", () => {
+                        window.location.href = `article.html?id=${related.id}`;
+                    });
+
+                    relatedGrid.appendChild(card);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
